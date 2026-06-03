@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>皮划艇俱乐部装备管理系统</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚣 皮划艇俱乐部装备管理系统</h1>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="overview">概览</button>
+            <button class="tab-btn" data-tab="equipment">装备管理</button>
+            <button class="tab-btn" data-tab="members">会员管理</button>
+            <button class="tab-btn" data-tab="borrow">借用记录</button>
+        </div>
+
+        <div id="overview" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>逾期提醒</h3>
+                    <div id="overdue-list" class="overdue-list"></div>
+                </div>
+                <div class="stat-card">
+                    <h3>本月借出统计</h3>
+                    <div id="monthly-stats" class="stats-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="equipment" class="tab-content">
+            <div class="section-header">
+                <h2>装备列表</h2>
+                <button class="btn btn-primary" onclick="openEquipmentModal()">添加装备</button>
+            </div>
+            <div class="filters">
+                <select id="eq-type-filter" onchange="filterEquipment()">
+                    <option value="">全部类型</option>
+                    <option value="单人艇">单人艇</option>
+                    <option value="双人艇">双人艇</option>
+                    <option value="浆板">浆板</option>
+                    <option value="救生衣">救生衣</option>
+                    <option value="桨">桨</option>
+                    <option value="其他">其他</option>
+                </select>
+                <select id="eq-status-filter" onchange="filterEquipment()">
+                    <option value="">全部状态</option>
+                    <option value="可借">可借</option>
+                    <option value="借出">借出</option>
+                    <option value="维修">维修</option>
+                    <option value="报废">报废</option>
+                </select>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>装备名称</th>
+                        <th>类型</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="equipment-list"></tbody>
+            </table>
+        </div>
+
+        <div id="members" class="tab-content">
+            <div class="section-header">
+                <h2>会员列表</h2>
+                <button class="btn btn-primary" onclick="openMemberModal()">添加会员</button>
+            </div>
+            <div class="filters">
+                <select id="member-level-filter" onchange="filterMembers()">
+                    <option value="">全部等级</option>
+                    <option value="入门">入门</option>
+                    <option value="初级">初级</option>
+                    <option value="中级">中级</option>
+                    <option value="高级">高级</option>
+                </select>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>昵称</th>
+                        <th>手机</th>
+                        <th>等级</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="member-list"></tbody>
+            </table>
+        </div>
+
+        <div id="borrow" class="tab-content">
+            <div class="section-header">
+                <h2>借用记录</h2>
+                <button class="btn btn-primary" onclick="openBorrowModal()">新建借用</button>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>会员</th>
+                        <th>装备</th>
+                        <th>类型</th>
+                        <th>借用日期</th>
+                        <th>归还日期</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="borrow-list"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="equipment-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="eq-modal-title">添加装备</h3>
+                <span class="close" onclick="closeModal('equipment-modal')">&times;</span>
+            </div>
+            <form id="equipment-form" onsubmit="saveEquipment(event)">
+                <input type="hidden" id="eq-id">
+                <div class="form-group">
+                    <label>装备名称</label>
+                    <input type="text" id="eq-name" required>
+                </div>
+                <div class="form-group">
+                    <label>类型</label>
+                    <select id="eq-type" required>
+                        <option value="单人艇">单人艇</option>
+                        <option value="双人艇">双人艇</option>
+                        <option value="浆板">浆板</option>
+                        <option value="救生衣">救生衣</option>
+                        <option value="桨">桨</option>
+                        <option value="其他">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>状态</label>
+                    <select id="eq-status" required>
+                        <option value="可借">可借</option>
+                        <option value="借出">借出</option>
+                        <option value="维修">维修</option>
+                        <option value="报废">报废</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="member-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="member-modal-title">添加会员</h3>
+                <span class="close" onclick="closeModal('member-modal')">&times;</span>
+            </div>
+            <form id="member-form" onsubmit="saveMember(event)">
+                <input type="hidden" id="member-id">
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="member-nickname" required>
+                </div>
+                <div class="form-group">
+                    <label>手机</label>
+                    <input type="tel" id="member-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>等级</label>
+                    <select id="member-level" required>
+                        <option value="入门">入门</option>
+                        <option value="初级">初级</option>
+                        <option value="中级">中级</option>
+                        <option value="高级">高级</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">保存</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="borrow-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新建借用</h3>
+                <span class="close" onclick="closeModal('borrow-modal')">&times;</span>
+            </div>
+            <form id="borrow-form" onsubmit="saveBorrow(event)">
+                <div class="form-group">
+                    <label>选择会员</label>
+                    <select id="borrow-member" required></select>
+                </div>
+                <div class="form-group">
+                    <label>选择装备（仅显示可借）</label>
+                    <select id="borrow-equipment" required></select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">确认借用</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
